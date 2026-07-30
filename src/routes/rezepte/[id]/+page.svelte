@@ -1,0 +1,121 @@
+<script lang="ts">
+	import { resolve } from '$app/paths';
+	import { recipeImageUrl } from '$lib/image';
+	import { scaleAmount } from '$lib/recipe-math';
+	import { getUser } from '$lib/auth.svelte';
+	import Button from '$lib/components/Button.svelte';
+	import TagPill from '$lib/components/TagPill.svelte';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+
+	const recipe = $derived(data.recipe);
+	const imageUrl = $derived(recipeImageUrl(recipe));
+	const isFavorite = $derived(getUser()?.favoriteRecipes.includes(recipe.id) ?? false);
+
+	let currentServings = $state(recipe.servings);
+</script>
+
+<svelte:head>
+	<title>{recipe.title} — Kochkompass</title>
+</svelte:head>
+
+<div
+	class="bg-surface-900 relative flex min-h-[22rem] items-end bg-cover bg-center"
+	style={imageUrl
+		? `background-image: linear-gradient(to top, oklch(16% 0.02 165 / 0.95), oklch(16% 0.02 165 / 0.3)), url('${imageUrl}')`
+		: ''}
+>
+	<div class="mx-auto w-full max-w-5xl px-6 py-10">
+		<div class="mb-3 flex flex-wrap gap-2">
+			{#each recipe.tags as tag (tag)}
+				<TagPill {tag} />
+			{/each}
+			{#if recipe.isPrivate}
+				<TagPill tag="🔒 Privat" />
+			{/if}
+		</div>
+		<h1 class="text-3xl font-bold text-text-100 sm:text-4xl">{recipe.title}</h1>
+		<div class="mt-2 flex flex-wrap items-center gap-3 text-sm text-text-300">
+			<span>⏱ {recipe.durationMinutes} Minuten</span>
+			{#if recipe.expand?.author}
+				<span>•</span>
+				<span>von {recipe.expand.author.username}</span>
+			{/if}
+		</div>
+		<div class="mt-6 flex flex-wrap gap-3">
+			<Button href={resolve('/rezepte/[id]/kochen', { id: recipe.id })}>👨‍🍳 Jetzt kochen!</Button>
+			{#if getUser()}
+				<form method="POST" action="?/toggleFavorite">
+					<Button type="submit" variant={isFavorite ? 'secondary' : 'ghost'}>
+						{isFavorite ? '❤️ Gemerkt' : '🤍 Merken'}
+					</Button>
+				</form>
+			{/if}
+		</div>
+	</div>
+</div>
+
+<div class="mx-auto grid max-w-5xl gap-8 px-6 py-10 md:grid-cols-[minmax(0,20rem)_1fr]">
+	<aside class="space-y-4">
+		<div class="rounded-[var(--radius-card)] bg-surface-800 p-5 shadow-[var(--shadow-card)]">
+			<div class="mb-4 flex items-center justify-between gap-4">
+				<h2 class="text-lg font-bold text-text-100">Zutaten</h2>
+				<div class="flex items-center gap-2">
+					<button
+						type="button"
+						class="h-8 w-8 rounded-full bg-surface-700 text-text-100"
+						onclick={() => (currentServings = Math.max(1, currentServings - 1))}
+					>
+						−
+					</button>
+					<span class="w-14 text-center text-sm text-text-300">{currentServings} Pers.</span>
+					<button
+						type="button"
+						class="h-8 w-8 rounded-full bg-surface-700 text-text-100"
+						onclick={() => (currentServings = currentServings + 1)}
+					>
+						+
+					</button>
+				</div>
+			</div>
+			{#if recipe.ingredients.length}
+				<ul class="space-y-2 text-text-300">
+					{#each recipe.ingredients as ingredient (ingredient.name)}
+						<li>
+							{#if ingredient.amount !== null}
+								<strong class="text-text-100">
+									{scaleAmount(ingredient.amount, recipe.servings, currentServings)?.toFixed(1)}
+									{ingredient.unit}
+								</strong>
+							{/if}
+							{ingredient.name}
+						</li>
+					{/each}
+				</ul>
+			{:else}
+				<p class="text-text-500">Keine Zutaten eingetragen.</p>
+			{/if}
+		</div>
+	</aside>
+
+	<main class="space-y-4">
+		<h2 class="text-lg font-bold text-text-100">Zubereitung</h2>
+		{#if recipe.steps.length}
+			{#each recipe.steps as step, i (i)}
+				<div
+					class="flex gap-4 rounded-[var(--radius-card)] bg-surface-800 p-5 shadow-[var(--shadow-card)]"
+				>
+					<div
+						class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-glow-500 text-sm font-bold text-base-950"
+					>
+						{i + 1}
+					</div>
+					<p class="text-text-300">{step.instruction}</p>
+				</div>
+			{/each}
+		{:else}
+			<p class="text-text-500">Keine Schritte eingetragen.</p>
+		{/if}
+	</main>
+</div>

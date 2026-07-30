@@ -26,3 +26,6 @@ test-results
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# PocketBase local data
+pocketbase/pb_data/

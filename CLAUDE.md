@@ -8,6 +8,8 @@ This file provides guidance to Claude Code when working with code in this reposi
 
 This rewrite's mandate: same feature set, dramatically better feel — instant navigation, smooth transitions, clean visual design — while staying cheap to host and near-zero-cost while idle (no active users).
 
+See `STATE.md` for what's currently built, what's deferred, and the suggested next steps — read it before starting new work and update it when a pass lands.
+
 ## Stack
 
 SvelteKit (TypeScript, Svelte 5) + Tailwind CSS v4 + PocketBase backend. Scaffolded via `sv create` with add-ons: prettier, eslint, vitest (unit + component), tailwindcss (forms plugin), sveltekit-adapter (node), playwright, mcp (claude-code). Package manager: npm.

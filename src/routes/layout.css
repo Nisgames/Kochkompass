@@ -1,2 +1,41 @@
 @import 'tailwindcss';
 @plugin '@tailwindcss/forms';
+
+@theme {
+	/* base surfaces — deep, slightly green-tinted charcoal, never pure black */
+	--color-base-950: oklch(16% 0.02 165);
+	--color-base-900: oklch(20% 0.025 165);
+	--color-surface-800: oklch(26% 0.03 165);
+	--color-surface-700: oklch(32% 0.03 165);
+
+	/* warm-tinted neutral text, never pure white */
+	--color-text-100: oklch(96% 0.015 70);
+	--color-text-300: oklch(80% 0.02 70);
+	--color-text-500: oklch(60% 0.02 70);
+
+	/* warm glow accent — the "hero light source" */
+	--color-glow-400: oklch(78% 0.16 55);
+	--color-glow-500: oklch(70% 0.18 50);
+	--color-glow-600: oklch(62% 0.19 45);
+
+	/* secondary accent — soft violet, sparing use */
+	--color-accent2-400: oklch(72% 0.12 300);
+	--color-accent2-500: oklch(64% 0.14 300);
+
+	--color-danger-500: oklch(62% 0.19 25);
+
+	/* radius scale — large, per STYLE.md */
+	--radius-card: 1.25rem;
+	--radius-pill: 999px;
+	--radius-control: 0.875rem;
+
+	/* soft colored shadows, tinted toward base hue + glow */
+	--shadow-card: 0 20px 45px -10px oklch(10% 0.02 165 / 0.55), 0 0 0 1px oklch(40% 0.03 165 / 0.4);
+	--shadow-glow: 0 0 30px -4px oklch(70% 0.18 50 / 0.45);
+	--shadow-glow-lg: 0 0 60px -8px oklch(70% 0.18 50 / 0.5);
+}
+
+body {
+	background-color: var(--color-base-950);
+	color: var(--color-text-100);
+}

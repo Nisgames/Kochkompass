@@ -1,42 +1,66 @@
-# sv
+# Kochkompass
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+A recipe app with a distraction-free cooking mode: create recipes, then step through them full-screen, one step at a time, with only the current step and its ingredients visible.
 
-## Creating a project
+SvelteKit (TypeScript, Svelte 5) + Tailwind CSS v4 on the frontend, [PocketBase](https://pocketbase.io/) as the backend.
 
-If you're seeing this, you've probably already done this step. Congrats!
+## Setup
+
+Install dependencies:
 
 ```sh
-# create a new project
-npx sv create my-app
+npm install
 ```
 
-To recreate this project with the same configuration:
+Install PocketBase (native binary, e.g. via Homebrew):
 
 ```sh
-# recreate this project
-npx sv@0.16.6 create --template minimal --types ts --add prettier eslint vitest="usages:unit,component" tailwindcss="plugins:forms" sveltekit-adapter="adapter:node" playwright mcp="ide:claude-code+setup:local" --install npm .
+brew install pocketbase
+```
+
+Copy the env file:
+
+```sh
+cp .env.example .env
 ```
 
 ## Developing
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+Run PocketBase and the SvelteKit dev server in two terminals:
 
 ```sh
-npm run dev
+npm run pb:serve   # PocketBase on http://127.0.0.1:8090, applies pocketbase/pb_migrations
+npm run dev         # Vite dev server on http://localhost:5173
+```
 
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+On first run, seed some test data (a user + a few recipes) once PocketBase is up:
+
+```sh
+npm run pb:seed
+```
+
+The PocketBase admin UI is at `http://127.0.0.1:8090/_/` (create an admin account on first visit). Its data directory (`pocketbase/pb_data/`) is gitignored — migrations in `pocketbase/pb_migrations/` are the schema source of truth.
+
+## Checks
+
+Run before considering any change done:
+
+```sh
+npm run check   # svelte-check
+npm run lint    # prettier + eslint
+```
+
+## Testing
+
+```sh
+npm run test:unit   # Vitest — unit + component tests
+npm run test:e2e    # Playwright — requires pb:serve + pb:seed running first
+npm test             # both, in sequence
 ```
 
 ## Building
 
-To create a production version of your app:
-
 ```sh
 npm run build
+npm run preview   # preview the production build locally
 ```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
