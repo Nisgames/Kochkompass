@@ -1,8 +1,9 @@
 // Populates the local PocketBase instance with test data for development.
 // Run manually against a running `npm run pb:serve` instance: node pocketbase/seed.js
+// Override the target with POCKETBASE_URL, e.g. to seed a Docker/homeserver instance.
 import PocketBase from 'pocketbase';
 
-const pb = new PocketBase('http://127.0.0.1:8090');
+const pb = new PocketBase(process.env.POCKETBASE_URL ?? 'http://127.0.0.1:8090');
 
 const email = 'test@kochkompass.local';
 const password = 'test1234';

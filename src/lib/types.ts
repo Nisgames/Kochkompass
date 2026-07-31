@@ -32,6 +32,9 @@ export interface PbUser {
 	favoriteRecipes: string[];
 	emailVisibility: boolean;
 	email?: string;
+	avatar: string;
+	collectionId: string;
+	collectionName: string;
 }
 
 export interface Recipe {

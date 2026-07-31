@@ -33,6 +33,8 @@ export function parseRecipeForm(formData: FormData): FormData {
 	const image = formData.get('imageUrl');
 	if (image instanceof File && image.size > 0) {
 		out.set('imageUrl', image);
+	} else if (formData.get('removeImage') === 'true') {
+		out.set('imageUrl', '');
 	}
 
 	return out;

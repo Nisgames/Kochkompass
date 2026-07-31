@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { RECIPE_TAGS } from '$lib/types';
 	import type { Ingredient, Recipe, RecipeStep } from '$lib/types';
+	import { recipeImageUrl } from '$lib/image';
 	import Button from './Button.svelte';
 	import TagPill from './TagPill.svelte';
 
@@ -11,6 +12,50 @@
 	}
 
 	let { recipe, formAction, form }: Props = $props();
+
+	const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+	const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+	const existingImageUrl = recipe ? recipeImageUrl(recipe) : null;
+
+	let imagePreviewUrl = $state<string | null>(existingImageUrl);
+	let imageError = $state('');
+	let removeImage = $state(false);
+	let selectedNewFile = $state(false);
+
+	$effect(() => {
+		return () => {
+			if (selectedNewFile && imagePreviewUrl) URL.revokeObjectURL(imagePreviewUrl);
+		};
+	});
+
+	function onImageChange(event: Event) {
+		const input = event.currentTarget as HTMLInputElement;
+		const file = input.files?.[0];
+		if (!file) return;
+
+		if (file.size > MAX_IMAGE_SIZE) {
+			imageError = 'Bild ist zu groß (max. 5 MB).';
+			input.value = '';
+			return;
+		}
+		if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+			imageError = 'Nicht unterstütztes Bildformat.';
+			input.value = '';
+			return;
+		}
+
+		imageError = '';
+		if (selectedNewFile && imagePreviewUrl) URL.revokeObjectURL(imagePreviewUrl);
+		imagePreviewUrl = URL.createObjectURL(file);
+		selectedNewFile = true;
+		removeImage = false;
+	}
+
+	function toggleRemoveImage(checked: boolean) {
+		removeImage = checked;
+		imagePreviewUrl = checked ? null : existingImageUrl;
+	}
 
 	let title = $state(recipe?.title ?? '');
 	let description = $state(recipe?.description ?? '');
@@ -108,13 +153,35 @@
 		</div>
 		<div>
 			<label for="imageUrl" class="mb-1 block text-sm text-text-300">Bild</label>
+			{#if imagePreviewUrl}
+				<div
+					class="card-glow mb-2 aspect-video w-full max-w-xs overflow-hidden rounded-[var(--radius-card)] bg-surface-800"
+				>
+					<img src={imagePreviewUrl} alt="Vorschau" class="h-full w-full object-cover" />
+				</div>
+			{/if}
 			<input
 				id="imageUrl"
 				name="imageUrl"
 				type="file"
 				accept="image/jpeg,image/png,image/webp"
 				class="w-full text-sm text-text-300"
+				onchange={onImageChange}
 			/>
+			{#if imageError}
+				<p class="mt-1 text-sm text-danger-500">{imageError}</p>
+			{/if}
+			{#if existingImageUrl && !selectedNewFile}
+				<label class="mt-2 flex items-center gap-2 text-sm text-text-300">
+					<input
+						type="checkbox"
+						checked={removeImage}
+						onchange={(e) => toggleRemoveImage(e.currentTarget.checked)}
+					/>
+					Bild entfernen
+				</label>
+			{/if}
+			<input type="hidden" name="removeImage" value={removeImage ? 'true' : ''} />
 		</div>
 		<label class="flex items-center gap-2 text-sm text-text-300">
 			<input type="checkbox" name="isPrivate" bind:checked={isPrivate} />

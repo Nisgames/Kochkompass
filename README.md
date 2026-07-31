@@ -64,3 +64,33 @@ npm test             # both, in sequence
 npm run build
 npm run preview   # preview the production build locally
 ```
+
+## Self-hosting (Docker)
+
+`docker-compose.yml` runs two containers: `app` (the SvelteKit server, built via the root `Dockerfile`) and `pocketbase` (built via `Dockerfile.pocketbase`, pinned to the PocketBase version used locally). This is set up for **LAN-only** access — no reverse proxy or TLS. Don't expose these ports directly to the internet without adding one.
+
+1. Edit `docker-compose.yml` and replace `192.168.1.10` (both occurrences) with your homeserver's actual LAN IP or hostname. This has to be an address reachable from other devices on your network, not `localhost` and not the `pocketbase` service name — the browser calls PocketBase directly, and the URL is baked into the app's JS bundle at build time (`PUBLIC_POCKETBASE_URL` is inlined by SvelteKit, not runtime-configurable).
+
+2. Build and start:
+
+   ```sh
+   docker compose up -d --build
+   ```
+
+3. Create a PocketBase superuser (one-off, first run only):
+
+   ```sh
+   docker compose exec pocketbase pocketbase superuser upsert you@example.com "a-strong-password" --dir=/pb_data
+   ```
+
+4. Open `http://<lan-ip>:8090/_/` (PocketBase admin) and `http://<lan-ip>:3000` (the app) from any device on your LAN.
+
+Optionally seed test data against the running container:
+
+```sh
+POCKETBASE_URL=http://<lan-ip>:8090 node pocketbase/seed.js
+```
+
+**Data persistence**: `pocketbase/pb_data` lives in the named `pb_data` Docker volume, so `docker compose down` / `up` and container restarts keep your data. `docker compose down -v` deletes it.
+
+**Applying new migrations**: `pocketbase/pb_migrations/` is bind-mounted read-only into the `pocketbase` container, so schema changes made locally via `npm run pb:serve` just need `docker compose restart pocketbase` to take effect — no image rebuild required. Rebuilding the `app` image is only needed for application code changes.

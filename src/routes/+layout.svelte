@@ -29,6 +29,7 @@
 				{#if data.user}
 					<Button href={resolve('/rezepte/neu')} variant="ghost">Neues Rezept</Button>
 					<Button href={resolve('/favoriten')} variant="ghost">Favoriten</Button>
+					<Button href={resolve('/profil')} variant="ghost">Profil</Button>
 					<span class="text-sm text-text-500">{data.user.username}</span>
 					<form method="POST" action={resolve('/logout')}>
 						<Button type="submit" variant="ghost">Abmelden</Button>
