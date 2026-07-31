@@ -14,7 +14,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		filterParams.q = q;
 	}
 	for (const [i, tag] of tags.entries()) {
-		filterParts.push(`tags ?= {:tag${i}}`);
+		filterParts.push(`tags ?~ {:tag${i}}`);
 		filterParams[`tag${i}`] = tag;
 	}
 

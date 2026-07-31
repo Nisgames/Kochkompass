@@ -8,7 +8,7 @@ Tracks what's built, what's deliberately deferred, and what to do next. Update t
 
 - PocketBase schema via migrations (`pocketbase/pb_migrations/`): `recipes` collection (title, description, durationMinutes, tags, imageUrl, servings, ingredients, steps, author, isPrivate) and `users` additions (username, favoriteRecipes). Rules enforce `isPrivate` visibility and `author`-owns-recipe at the database level — verified that a direct unauthenticated API query cannot see a private seed recipe.
 - `pocketbase/seed.js` — creates one test user + 4 recipes (3 public, 1 private) for local dev.
-- Tailwind `@theme` tokens in `src/routes/layout.css` per `STYLE.md` (dark/saturated base, warm glow accent, pill radii, glow shadows).
+- Tailwind `@theme` tokens in `src/routes/layout.css` per `STYLE.md` (dark/saturated base, warm glow accent, pill radii, glow shadows). Base/surface tokens carry enough chroma to read as forest green rather than near-black; page background has an ambient radial glow bloom (nav wordmark, cooking mode), and the `.card-glow` utility gives card surfaces (`RecipeCard`, detail ingredients/steps cards, cooking-mode step card) a top-light gradient so they read as floating rather than flat fills.
 - Two-terminal dev workflow (`npm run pb:serve` + `npm run dev`), documented in `README.md`.
 
 **Typed foundation** (`src/lib/`)

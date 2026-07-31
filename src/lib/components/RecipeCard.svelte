@@ -15,7 +15,7 @@
 
 <a
 	href={resolve('/rezepte/[id]', { id: recipe.id })}
-	class="group block overflow-hidden rounded-[var(--radius-card)] bg-surface-800 shadow-[var(--shadow-card)] transition hover:shadow-[var(--shadow-glow)]"
+	class="card-glow group block overflow-hidden rounded-[var(--radius-card)] bg-surface-800 shadow-[var(--shadow-card)] transition hover:shadow-[var(--shadow-glow)]"
 >
 	<div class="relative aspect-video w-full overflow-hidden bg-surface-700">
 		{#if imageUrl}

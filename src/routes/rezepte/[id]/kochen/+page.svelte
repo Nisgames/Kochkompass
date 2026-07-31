@@ -77,12 +77,15 @@
 </svelte:head>
 
 <div
-	class="flex min-h-screen flex-col bg-base-950 px-6 py-8"
+	class="relative flex min-h-screen flex-col overflow-hidden bg-base-950 px-6 py-8"
 	role="group"
 	aria-label="Kochmodus-Schritte"
 	onpointerdown={onPointerDown}
 	onpointerup={onPointerUp}
 >
+	<div
+		class="pointer-events-none absolute top-0 left-1/2 h-72 w-[min(40rem,90vw)] -translate-x-1/2 -translate-y-1/3 rounded-full bg-glow-500/20 blur-3xl"
+	></div>
 	<div class="flex items-center justify-between">
 		<a href={resolve('/rezepte/[id]', { id: recipe.id })} class="text-text-500">✕ Beenden</a>
 		<span class="text-sm text-text-500">{stepIndex + 1} / {recipe.steps.length}</span>
@@ -108,8 +111,12 @@
 		</div>
 	{/if}
 
-	<div class="flex flex-1 items-center justify-center px-4 py-12 text-center">
-		<p class="text-2xl font-semibold text-text-100 sm:text-3xl">{step?.instruction}</p>
+	<div class="flex flex-1 items-center justify-center py-8">
+		<div
+			class="card-glow w-full max-w-2xl rounded-[var(--radius-card)] bg-surface-800 px-6 py-12 text-center shadow-[var(--shadow-card)]"
+		>
+			<p class="text-2xl font-semibold text-text-100 sm:text-3xl">{step?.instruction}</p>
+		</div>
 	</div>
 
 	<div class="flex items-center justify-between gap-4">

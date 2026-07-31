@@ -58,7 +58,9 @@
 
 <div class="mx-auto grid max-w-5xl gap-8 px-6 py-10 md:grid-cols-[minmax(0,20rem)_1fr]">
 	<aside class="space-y-4">
-		<div class="rounded-[var(--radius-card)] bg-surface-800 p-5 shadow-[var(--shadow-card)]">
+		<div
+			class="card-glow rounded-[var(--radius-card)] bg-surface-800 p-5 shadow-[var(--shadow-card)]"
+		>
 			<div class="mb-4 flex items-center justify-between gap-4">
 				<h2 class="text-lg font-bold text-text-100">Zutaten</h2>
 				<div class="flex items-center gap-2">
@@ -104,7 +106,7 @@
 		{#if recipe.steps.length}
 			{#each recipe.steps as step, i (i)}
 				<div
-					class="flex gap-4 rounded-[var(--radius-card)] bg-surface-800 p-5 shadow-[var(--shadow-card)]"
+					class="card-glow flex gap-4 rounded-[var(--radius-card)] bg-surface-800 p-5 shadow-[var(--shadow-card)]"
 				>
 					<div
 						class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-glow-500 text-sm font-bold text-base-950"

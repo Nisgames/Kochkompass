@@ -27,29 +27,36 @@
 <div class="mx-auto max-w-5xl px-6 py-10">
 	<h1 class="text-3xl font-bold text-text-100">Rezepte entdecken</h1>
 
-	<form method="GET" class="mt-6 flex gap-3">
-		<input
-			type="search"
-			name="q"
-			value={data.q}
-			placeholder="Rezept suchen…"
-			class="w-full rounded-[var(--radius-control)] bg-surface-800 px-4 py-2.5 text-text-100 placeholder:text-text-500 focus:ring-2 focus:ring-glow-500 focus:outline-none"
-		/>
-		{#each data.tags as tag (tag)}
-			<input type="hidden" name="tags" value={tag} />
-		{/each}
-		<button
-			type="submit"
-			class="rounded-[var(--radius-pill)] bg-glow-500 px-5 py-2.5 text-sm font-semibold text-base-950"
-		>
-			Suchen
-		</button>
-	</form>
+	<div class="section-panel mt-6 p-6">
+		<form method="GET" class="flex gap-3">
+			<input
+				type="search"
+				name="q"
+				value={data.q}
+				placeholder="Rezept suchen…"
+				class="w-full rounded-[var(--radius-control)] bg-surface-800 px-4 py-2.5 text-text-100 placeholder:text-text-500 focus:ring-2 focus:ring-glow-500 focus:outline-none"
+			/>
+			{#each data.tags as tag (tag)}
+				<input type="hidden" name="tags" value={tag} />
+			{/each}
+			<button
+				type="submit"
+				class="rounded-[var(--radius-pill)] bg-glow-500 px-5 py-2.5 text-sm font-semibold text-base-950"
+			>
+				Suchen
+			</button>
+		</form>
 
-	<div class="mt-4 flex flex-wrap gap-2">
-		{#each RECIPE_TAGS as tag (tag)}
-			<TagPill {tag} interactive active={data.tags.includes(tag)} onclick={() => toggleTag(tag)} />
-		{/each}
+		<div class="mt-4 flex flex-wrap gap-2">
+			{#each RECIPE_TAGS as tag (tag)}
+				<TagPill
+					{tag}
+					interactive
+					active={data.tags.includes(tag)}
+					onclick={() => toggleTag(tag)}
+				/>
+			{/each}
+		</div>
 	</div>
 
 	{#if data.recipes.length}
