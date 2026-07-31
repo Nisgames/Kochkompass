@@ -18,7 +18,7 @@ services:
         # LAN IP/hostname of this homeserver, reachable from browsers on other
         # devices — not "localhost" and not the "pocketbase" service name.
         # Baked in at build time ($env/static/public is inlined, not runtime-configurable).
-        PUBLIC_POCKETBASE_URL: http://192.168.178.55:8090
+        PUBLIC_POCKETBASE_URL: http://192.168.178.55:8070
     restart: unless-stopped
     depends_on:
       - pocketbase
@@ -27,7 +27,7 @@ services:
     environment:
       PORT: 3000
       HOST: 0.0.0.0
-      ORIGIN: http://192.168.178.55:3000
+      ORIGIN: http://192.168.178.55:3001
       BODY_SIZE_LIMIT: 10M
 
 volumes:
