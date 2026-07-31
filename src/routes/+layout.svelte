@@ -2,8 +2,16 @@
 	import './layout.css';
 	import favicon from '$lib/assets/favicon.svg';
 	import { resolve } from '$app/paths';
+	import { pb } from '$lib/pocketbase';
+	import Button from '$lib/components/Button.svelte';
+	import type { RecordModel } from 'pocketbase';
+	import type { LayoutProps } from './$types';
 
-	let { children } = $props();
+	let { children, data }: LayoutProps = $props();
+
+	$effect(() => {
+		pb.authStore.save(data.token, data.user as RecordModel | null);
+	});
 </script>
 
 <svelte:head><link rel="icon" href={favicon} /></svelte:head>
@@ -17,6 +25,19 @@
 			<a href={resolve('/')} class="text-lg font-bold tracking-tight text-text-100">
 				Kochkompass
 			</a>
+			<div class="flex items-center gap-3">
+				{#if data.user}
+					<Button href={resolve('/rezepte/neu')} variant="ghost">Neues Rezept</Button>
+					<Button href={resolve('/favoriten')} variant="ghost">Favoriten</Button>
+					<span class="text-sm text-text-500">{data.user.username}</span>
+					<form method="POST" action={resolve('/logout')}>
+						<Button type="submit" variant="ghost">Abmelden</Button>
+					</form>
+				{:else}
+					<Button href={resolve('/login')} variant="ghost">Anmelden</Button>
+					<Button href={resolve('/registrieren')}>Registrieren</Button>
+				{/if}
+			</div>
 		</nav>
 	</header>
 	<main class="flex-1">

@@ -52,6 +52,20 @@
 					</Button>
 				</form>
 			{/if}
+			{#if data.isOwner}
+				<Button href={resolve('/rezepte/[id]/bearbeiten', { id: recipe.id })} variant="ghost">
+					✏️ Bearbeiten
+				</Button>
+				<form
+					method="POST"
+					action="?/delete"
+					onsubmit={(e) => {
+						if (!confirm('Rezept wirklich löschen?')) e.preventDefault();
+					}}
+				>
+					<Button type="submit" variant="danger">🗑 Löschen</Button>
+				</form>
+			{/if}
 		</div>
 	</div>
 </div>

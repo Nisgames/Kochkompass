@@ -1,5 +1,4 @@
 import type { Handle } from '@sveltejs/kit';
-import { dev } from '$app/environment';
 import { createServerClient } from '$lib/server/pocketbase';
 import type { PbUser } from '$lib/types';
 
@@ -15,13 +14,20 @@ export const handle: Handle = async ({ event, resolve }) => {
 	}
 
 	event.locals.pb = pb;
-	event.locals.user = pb.authStore.record as PbUser | null;
+	Object.defineProperty(event.locals, 'user', {
+		enumerable: true,
+		get: () => pb.authStore.record as PbUser | null
+	});
 
 	const response = await resolve(event);
 
 	response.headers.append(
 		'set-cookie',
-		pb.authStore.exportToCookie({ secure: !dev, httpOnly: true, sameSite: 'lax' })
+		pb.authStore.exportToCookie({
+			secure: event.url.protocol === 'https:',
+			httpOnly: true,
+			sameSite: 'lax'
+		})
 	);
 
 	return response;

@@ -23,30 +23,45 @@ Tracks what's built, what's deliberately deferred, and what to do next. Update t
 **Feature: recipe read path**
 
 - `/` — recipe list, search (`?q=`) + tag filter (`?tags=`) via URL params (shareable, no client-only state), grid of `RecipeCard`.
-- `/rezepte/[id]` — detail page: hero image, tags, servings-scaled ingredients, steps, atomic favorite toggle (`favoriteRecipes+`/`favoriteRecipes-` via a form action), route-scoped 404 error boundary.
+- `/rezepte/[id]` — detail page: hero image, tags, servings-scaled ingredients, steps, atomic favorite toggle (`favoriteRecipes+`/`favoriteRecipes-` via a form action), owner-gated Bearbeiten/Löschen buttons (server-computed `isOwner`, no client flash), route-scoped 404 error boundary.
 - `/rezepte/[id]/kochen` — cooking mode: one step at a time, always-visible per-step ingredient strip (from explicit `ingredientIndices`, no text-matching), swipe + button navigation, Screen Wake Lock (re-acquired on `visibilitychange`), View Transitions API for step changes (feature-detected).
-- App shell: root `+layout.svelte` (nav bar, wordmark), root `+error.svelte`.
+- App shell: root `+layout.svelte` (nav bar, wordmark; branches logged-in/out), root `+error.svelte`.
+
+**Feature: auth**
+
+- `/login`, `/registrieren` — form actions calling `authWithPassword`/`users.create`, German validation-error messages, `redirectTo` query param round-trip for gated-route bounces.
+- `/logout` — plain `+server.ts` `POST` endpoint, clears `authStore` and redirects.
+- `src/hooks.server.ts` exposes `event.locals.user` as a live getter over `pb.authStore.record` (not a snapshot) so it reflects auth-store mutations that happen mid-request (e.g. a form action that updates the current user, like `toggleFavorite`) — a snapshot assigned before `resolve(event)` runs would otherwise stay stale for that response's re-rendered `load` data. Session cookie's `Secure` attribute is derived from `event.url.protocol === 'https:'`, not from the dev/build distinction — the previous `secure: !dev` skipped the cookie over plain-HTTP `preview`/production-without-TLS, silently dropping the session in the browser.
+- `src/routes/+layout.svelte` syncs the browser-side `pb` singleton's `authStore` from the SSR'd layout data (`token`/`user`) via `$effect`, so `getUser()` is correct immediately post-redirect.
+
+**Feature: recipe editor**
+
+- `src/lib/server/recipe-form.ts` — shared `parseRecipeForm()` used by both create and update actions; validates and re-serializes `ingredients`/`steps` JSON, forwards the image file only if present.
+- `src/lib/components/RecipeForm.svelte` — shared create/edit UI: dynamic ingredient rows, dynamic step rows with a per-step ingredient-membership checkbox list (explicit `ingredientIndices`, no text-matching), tag picker reusing `TagPill`. `removeIngredient()` reindexes every step's `ingredientIndices` so the link never dangles when a mid-list ingredient is deleted — verified manually that this reindexing is correct (removing index 0 from a two-ingredient recipe correctly remaps a step's `[0,1]` to `[0]`).
+- `/rezepte/neu`, `/rezepte/[id]/bearbeiten` — thin route wrappers around `RecipeForm`, auth/ownership-gated server-side.
+
+**Feature: favorites**
+
+- `/favoriten` — auth-gated, lists the current user's `favoriteRecipes` via `users.getOne(..., { expand: 'favoriteRecipes' })`, same `RecipeCard` grid as the homepage.
 
 **Tests**
 
 - Vitest unit: `recipe-math.test.ts`, `image.test.ts`.
 - Vitest browser-component: `TagPill.svelte.test.ts`, `RecipeCard.svelte.test.ts`.
-- Playwright e2e: `e2e/recipe-flow.e2e.ts` — list → detail → cooking mode → step advance → exit (requires `pb:serve` + `pb:seed` running).
-- All green; `npm run check` and `npm run lint` both clean.
+- Playwright e2e: `e2e/recipe-flow.e2e.ts` (list → detail → cooking mode → step advance → exit) and `e2e/auth-editor-flow.e2e.ts` (register → create → edit → favorite a seeded recipe → `/favoriten` → delete) — both require `pb:serve` + `pb:seed` running, pass under both `--workers=1` and default parallelism.
+- All green; `npm run check` and `npm run lint` both clean (12 pre-existing `state_referenced_locally` warnings on `recipe` props in `RecipeForm.svelte`/detail page — intentional, initial-value-only reads, not bugs).
 
 ## Explicitly deferred (not started)
 
-- **Recipe editor** — no create/edit UI yet. Needs: form for title/description/duration/servings/tags/image upload, and structured editors for `ingredients` (array of `{name, amount, unit}`) and `steps` (array of `{instruction, ingredientIndices}` — picking which ingredients belong to a step needs a real UI controls, not text matching).
-- **Auth pages** — no login/register/profile UI. `locals.user`/`getUser()` plumbing exists and is read in the detail page (favorite button, gated on `getUser()`), but nothing currently sets a session — there's no way to actually log in through the app yet. `pb.collection('users').authWithPassword(...)` from a form action is the natural next step.
-- **Owner-gated UI** on the detail page (edit/delete buttons) — intentionally rendered absent, not disabled, until the editor exists.
-- **Favorites list/view** — the toggle action persists correctly, but there's no page to browse a user's favorited recipes.
+- **Profile page** — no dedicated `/profil` or account-settings route; username/email are fixed at registration.
+- **Image upload polish** — the editor's file input works (verified via multipart form actions) but has no client-side preview, size/dimension validation beyond PocketBase's own `mimeTypes` rule, or a way to remove an existing image without replacing it.
+- **Recipe sharing/visibility beyond `isPrivate`** — no per-recipe share links or collaborator access; it's just owner-only vs. public.
 
 ## Next steps, suggested order
 
-1. **Auth pages** (login/register/logout) — unblocks manually testing the favorite toggle and is a prerequisite for the editor (`createRule` requires `@request.auth.id = author`).
-2. **Recipe editor** — create + edit, reusing the detail page's rendering where possible. Decide on the ingredient-picker UI for `ingredientIndices` (e.g. checkboxes/multi-select per step against the current ingredients list) — this is the one place explicit modeling replaces the old app's regex hack, so the UI needs to make that mapping easy to author.
-3. **Owner-gated UI** on the detail page once the editor exists.
-4. **Favorites page** (`/favoriten` or similar) once there's a reason to visit it (i.e. once you can log in and favorite things through the UI).
+1. **Profile page** — view/change username, maybe a "my recipes" list distinct from favorites.
+2. **Image upload polish** — preview before submit, remove-without-replace option on edit.
+3. Whatever real usage surfaces — the core loop (browse → create → edit → cook → favorite) is now complete end-to-end and manually verified.
 
 ## Notes for whoever picks this up
 
