@@ -27,7 +27,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			expand: 'author'
 		});
 		return { recipes, q, tags };
-	} catch {
+	} catch (err) {
+		console.error('Failed to load recipes:', err);
 		error(500, 'Rezepte konnten nicht geladen werden.');
 	}
 };

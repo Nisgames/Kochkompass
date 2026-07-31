@@ -29,6 +29,9 @@ services:
       HOST: 0.0.0.0
       ORIGIN: http://192.168.178.55:3001
       BODY_SIZE_LIMIT: 10M
+      # Server-side requests go over the internal Docker network — avoids relying
+      # on the host/router forwarding a container's own LAN-IP request back to itself.
+      POCKETBASE_URL: http://pocketbase:8090
 
 volumes:
   pb_data:

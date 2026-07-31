@@ -69,7 +69,7 @@ npm run preview   # preview the production build locally
 
 `docker-compose.yml` runs two containers: `app` (the SvelteKit server, built via the root `Dockerfile`) and `pocketbase` (built via `Dockerfile.pocketbase`, pinned to the PocketBase version used locally). This is set up for **LAN-only** access — no reverse proxy or TLS. Don't expose these ports directly to the internet without adding one.
 
-1. Edit `docker-compose.yml` and replace `192.168.1.10` (both occurrences) with your homeserver's actual LAN IP or hostname. This has to be an address reachable from other devices on your network, not `localhost` and not the `pocketbase` service name — the browser calls PocketBase directly, and the URL is baked into the app's JS bundle at build time (`PUBLIC_POCKETBASE_URL` is inlined by SvelteKit, not runtime-configurable).
+1. Edit `docker-compose.yml` and replace `192.168.1.10` (both occurrences) with your homeserver's actual LAN IP or hostname. This has to be an address reachable from other devices on your network, not `localhost` and not the `pocketbase` service name — the browser calls PocketBase directly, and the URL is baked into the app's JS bundle at build time (`PUBLIC_POCKETBASE_URL` is inlined by SvelteKit, not runtime-configurable). The `app` container's server-side requests use the separate `POCKETBASE_URL` env var (`http://pocketbase:8090`, the internal Docker network) instead, since routing a container's own LAN-IP request back to itself depends on the host/router supporting NAT hairpinning, which isn't guaranteed.
 
 2. Build and start:
 
