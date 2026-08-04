@@ -103,6 +103,7 @@
 
 	const inputClasses =
 		'w-full rounded-[var(--radius-control)] bg-surface-800 px-4 py-2.5 text-text-100 placeholder:text-text-500 focus:ring-2 focus:ring-glow-500 focus:outline-none';
+	const fieldClasses = inputClasses.replace('w-full ', '');
 </script>
 
 <form method="POST" action={formAction} enctype="multipart/form-data" class="space-y-8">
@@ -213,19 +214,19 @@
 					type="text"
 					placeholder="Name"
 					bind:value={ingredient.name}
-					class="{inputClasses} flex-1"
+					class="{fieldClasses} flex-1"
 				/>
 				<input
 					type="number"
 					placeholder="Menge"
 					bind:value={ingredient.amount}
-					class="{inputClasses} w-24"
+					class="{fieldClasses} w-24"
 				/>
 				<input
 					type="text"
 					placeholder="Einheit"
 					bind:value={ingredient.unit}
-					class="{inputClasses} w-24"
+					class="{fieldClasses} w-24"
 				/>
 				<button
 					type="button"
@@ -254,7 +255,7 @@
 						placeholder="Anweisung"
 						rows="2"
 						bind:value={step.instruction}
-						class="{inputClasses} flex-1"></textarea>
+						class="{fieldClasses} flex-1"></textarea>
 					<button
 						type="button"
 						onclick={() => removeStep(i)}

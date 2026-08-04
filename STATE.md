@@ -70,6 +70,12 @@ Tracks what's built, what's deliberately deferred, and what to do next. Update t
 - `PUBLIC_POCKETBASE_URL` is inlined into the client bundle at build time (`$env/static/public`), so it's passed as a Docker build arg (LAN IP, not `localhost`/service name — the browser calls PocketBase directly) rather than a runtime env var.
 - `pocketbase/seed.js` now reads `POCKETBASE_URL` env var (falls back to `http://127.0.0.1:8090`) so it can target a containerized instance without editing the script.
 
+**Bugfixes**
+
+- `RecipeForm.svelte` ingredient/step rows: the shared `inputClasses` baked in `w-full`, and rows then appended a *second*, conflicting width/flex utility (`flex-1`/`w-24`) on the same element — Tailwind v4's utility-generation order (not source order) decided which one won, collapsing the Name field to near-zero width. Added a width-less `fieldClasses` (derived from `inputClasses`) for use inside flex rows instead of combining two width directives.
+- `+layout.svelte` nav: the button group had no wrap handling and silently clipped (via the header's `overflow-hidden`, there for the decorative glow blur) on narrow viewports, hiding "Profil"/"Abmelden" on mobile. Now wraps (`flex-wrap justify-end`) with tighter mobile padding; the username label hides below `sm` since it's decorative.
+- CSRF "Cross-site POST form submissions are forbidden" when reached via Tailscale: `docker-compose.yml`'s hardcoded `ORIGIN` only matches one LAN IP, so SvelteKit's CSRF check rejected requests whose `Origin` header reflected a different private-network path (e.g. Tailscale's IP/MagicDNS). Added `csrf: { trustedOrigins: ['*'] }` in `vite.config.ts`'s `sveltekit({...})` call — justified since this app is explicitly LAN + personal-Tailscale-only, never public-internet-facing. Verified with a production build (`node build`) that a POST with a mismatched `Origin` 403'd before the fix and succeeds (200) after.
+
 ## Explicitly deferred (not started)
 
 - **Email change** — needs `requestEmailChange()`/`confirmEmailChange()` plus SMTP configuration; not attempted this pass.

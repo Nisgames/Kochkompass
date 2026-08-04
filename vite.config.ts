@@ -8,6 +8,10 @@ export default defineConfig({
 	plugins: [
 		tailwindcss(),
 		sveltekit({
+			// LAN + Tailscale-only deployment (no public internet exposure, per README) — the
+			// Origin header varies by which private network path reached the server, so a
+			// fixed origin allowlist would break access from one path or the other.
+			csrf: { trustedOrigins: ['*'] },
 			compilerOptions: {
 				// Force runes mode for the project, except for libraries. Can be removed in svelte 6.
 				runes: ({ filename }) =>
