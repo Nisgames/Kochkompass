@@ -15,6 +15,8 @@ export const RECIPE_TAGS = [
 	'Dessert',
 	'Frühstück',
 	'Snack',
+	'herzhaft',
+	'süß',
 	'vegetarisch',
 	'vegan',
 	'schnell',

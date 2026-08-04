@@ -74,6 +74,8 @@ migrate(
 						'Dessert',
 						'Frühstück',
 						'Snack',
+						'herzhaft',
+						'süß',
 						'vegetarisch',
 						'vegan',
 						'schnell',
