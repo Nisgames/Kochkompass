@@ -5,6 +5,7 @@
 	import { getUser } from '$lib/auth.svelte';
 	import Button from '$lib/components/Button.svelte';
 	import TagPill from '$lib/components/TagPill.svelte';
+	import CompassMotif from '$lib/components/CompassMotif.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -21,11 +22,25 @@
 </svelte:head>
 
 <div
-	class="bg-surface-900 relative flex min-h-[22rem] items-end bg-cover bg-center"
+	class="relative flex min-h-[22rem] items-end overflow-hidden bg-cover bg-center {imageUrl
+		? ''
+		: 'to-surface-900 bg-gradient-to-b from-surface-700'}"
 	style={imageUrl
 		? `background-image: linear-gradient(to top, oklch(16% 0.02 165 / 0.95), oklch(16% 0.02 165 / 0.3)), url('${imageUrl}')`
 		: ''}
 >
+	{#if !imageUrl}
+		<div
+			class="pointer-events-none absolute top-1/2 left-1/2 h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full bg-glow-500/15 blur-3xl"
+		></div>
+		<CompassMotif
+			size={128}
+			class="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[60%] opacity-70"
+		/>
+		<div
+			class="pointer-events-none absolute inset-0 bg-gradient-to-t from-base-950/95 via-base-950/20 to-transparent"
+		></div>
+	{/if}
 	<div class="mx-auto w-full max-w-5xl px-6 py-10">
 		<div class="mb-3 flex flex-wrap gap-2">
 			{#each recipe.tags as tag (tag)}

@@ -1,7 +1,9 @@
 <div
 	class="card-glow overflow-hidden rounded-[var(--radius-card)] bg-surface-800 shadow-[var(--shadow-card)]"
 >
-	<div class="aspect-video w-full animate-pulse bg-surface-700"></div>
+	<div
+		class="aspect-video w-full animate-pulse bg-gradient-to-b from-surface-700 to-surface-800"
+	></div>
 	<div class="space-y-3 p-5">
 		<div class="h-5 w-3/4 animate-pulse rounded bg-surface-700"></div>
 		<div class="h-4 w-1/4 animate-pulse rounded bg-surface-700"></div>

@@ -5,6 +5,7 @@
 	import { RECIPE_TAGS } from '$lib/types';
 	import RecipeCard from '$lib/components/RecipeCard.svelte';
 	import TagPill from '$lib/components/TagPill.svelte';
+	import CompassMotif from '$lib/components/CompassMotif.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -25,9 +26,23 @@
 </svelte:head>
 
 <div class="mx-auto max-w-5xl px-6 py-10">
-	<h1 class="text-3xl font-bold text-text-100">Rezepte entdecken</h1>
+	<div class="relative flex flex-col items-center gap-4 py-8 text-center sm:py-12">
+		<div
+			class="pointer-events-none absolute top-0 left-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/4 rounded-full bg-glow-500/20 blur-3xl"
+		></div>
+		<CompassMotif size={112} class="relative" />
+		<h1 class="relative text-4xl font-black tracking-tight text-text-100 sm:text-6xl">
+			Finde deinen<br />nächsten Gang
+		</h1>
+		<p class="relative max-w-md text-text-300">
+			Rezepte zum Entdecken, Kochen und Merken — mit einem Kochmodus, der dich Schritt für Schritt
+			führt.
+		</p>
+	</div>
 
-	<div class="section-panel mt-6 p-6">
+	<h2 class="text-xl font-bold text-text-100">Rezepte entdecken</h2>
+
+	<div class="section-panel mt-4 p-6">
 		<form method="GET" class="flex gap-3">
 			<input
 				type="search"
