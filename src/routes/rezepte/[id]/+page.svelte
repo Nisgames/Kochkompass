@@ -6,6 +6,7 @@
 	import Button from '$lib/components/Button.svelte';
 	import TagPill from '$lib/components/TagPill.svelte';
 	import CompassMotif from '$lib/components/CompassMotif.svelte';
+	import Icon from '$lib/components/Icon.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -47,29 +48,42 @@
 				<TagPill {tag} />
 			{/each}
 			{#if recipe.isPrivate}
-				<TagPill tag="🔒 Privat" />
+				<span
+					class="inline-flex items-center gap-1 rounded-[var(--radius-pill)] bg-surface-700 px-3 py-1 text-xs font-medium tracking-wide text-text-300 uppercase"
+				>
+					<Icon name="lock" size={12} />
+					Privat
+				</span>
 			{/if}
 		</div>
 		<h1 class="text-3xl font-bold text-text-100 sm:text-4xl">{recipe.title}</h1>
 		<div class="mt-2 flex flex-wrap items-center gap-3 text-sm text-text-300">
-			<span>⏱ {recipe.durationMinutes} Minuten</span>
+			<span class="inline-flex items-center gap-1">
+				<Icon name="clock" size={16} />
+				{recipe.durationMinutes} Minuten
+			</span>
 			{#if recipe.expand?.author}
 				<span>•</span>
 				<span>von {recipe.expand.author.username}</span>
 			{/if}
 		</div>
 		<div class="mt-6 flex flex-wrap gap-3">
-			<Button href={resolve('/rezepte/[id]/kochen', { id: recipe.id })}>👨‍🍳 Jetzt kochen!</Button>
+			<Button href={resolve('/rezepte/[id]/kochen', { id: recipe.id })}>
+				<Icon name="chef-hat" size={18} />
+				Jetzt kochen!
+			</Button>
 			{#if getUser()}
 				<form method="POST" action="?/toggleFavorite">
 					<Button type="submit" variant={isFavorite ? 'secondary' : 'ghost'}>
-						{isFavorite ? '❤️ Gemerkt' : '🤍 Merken'}
+						<Icon name={isFavorite ? 'heart-filled' : 'heart'} size={18} />
+						{isFavorite ? 'Gemerkt' : 'Merken'}
 					</Button>
 				</form>
 			{/if}
 			{#if data.isOwner}
 				<Button href={resolve('/rezepte/[id]/bearbeiten', { id: recipe.id })} variant="ghost">
-					✏️ Bearbeiten
+					<Icon name="pencil" size={18} />
+					Bearbeiten
 				</Button>
 				<form
 					method="POST"
@@ -78,7 +92,10 @@
 						if (!confirm('Rezept wirklich löschen?')) e.preventDefault();
 					}}
 				>
-					<Button type="submit" variant="danger">🗑 Löschen</Button>
+					<Button type="submit" variant="danger">
+						<Icon name="trash" size={18} />
+						Löschen
+					</Button>
 				</form>
 			{/if}
 		</div>

@@ -5,7 +5,8 @@
 	import { RECIPE_TAGS } from '$lib/types';
 	import RecipeCard from '$lib/components/RecipeCard.svelte';
 	import TagPill from '$lib/components/TagPill.svelte';
-	import CompassMotif from '$lib/components/CompassMotif.svelte';
+	import HeroScene from '$lib/components/HeroScene.svelte';
+	import Icon from '$lib/components/Icon.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -25,21 +26,18 @@
 	<title>Kochkompass</title>
 </svelte:head>
 
-<div class="mx-auto max-w-5xl px-6 py-10">
-	<div class="relative flex flex-col items-center gap-4 py-8 text-center sm:py-12">
-		<div
-			class="pointer-events-none absolute top-0 left-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/4 rounded-full bg-glow-500/20 blur-3xl"
-		></div>
-		<CompassMotif size={112} class="relative" />
-		<h1 class="relative text-4xl font-black tracking-tight text-text-100 sm:text-6xl">
-			Finde deinen<br />nächsten Gang
-		</h1>
-		<p class="relative max-w-md text-text-300">
-			Rezepte zum Entdecken, Kochen und Merken — mit einem Kochmodus, der dich Schritt für Schritt
-			führt.
-		</p>
+<div class="relative -mt-px min-h-[26rem] overflow-hidden sm:min-h-[30rem]">
+	<div
+		class="absolute inset-0 [mask-image:linear-gradient(to_bottom,black_0%,black_78%,transparent_100%)]"
+	>
+		<HeroScene />
 	</div>
+	<div
+		class="pointer-events-none absolute inset-0 bg-gradient-to-t from-base-950 via-base-950/60 to-transparent"
+	></div>
+</div>
 
+<div class="relative mx-auto max-w-5xl px-6 pt-12 pb-10">
 	<h2 class="text-xl font-bold text-text-100">Rezepte entdecken</h2>
 
 	<div class="section-panel mt-4 p-6">
@@ -82,7 +80,7 @@
 		</div>
 	{:else}
 		<div class="mt-16 flex flex-col items-center gap-4 text-center">
-			<p class="text-5xl">🧭</p>
+			<Icon name="compass" size={40} class="text-text-500" />
 			<p class="text-text-300">Keine Rezepte gefunden.</p>
 			<a href={resolve('/')} class="text-glow-400 underline">Filter zurücksetzen</a>
 		</div>

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import RecipeCard from '$lib/components/RecipeCard.svelte';
+	import IconBadge from '$lib/components/IconBadge.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -21,7 +22,7 @@
 		</div>
 	{:else}
 		<div class="mt-16 flex flex-col items-center gap-4 text-center">
-			<p class="text-5xl">🧭</p>
+			<IconBadge name="heart" size={72} />
 			<p class="text-text-300">Noch keine Favoriten gemerkt.</p>
 			<a href={resolve('/')} class="text-glow-400 underline">Rezepte entdecken</a>
 		</div>

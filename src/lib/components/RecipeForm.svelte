@@ -4,6 +4,7 @@
 	import { recipeImageUrl } from '$lib/image';
 	import Button from './Button.svelte';
 	import TagPill from './TagPill.svelte';
+	import Icon from './Icon.svelte';
 
 	interface Props {
 		recipe?: Recipe;
@@ -234,7 +235,7 @@
 					class="rounded-[var(--radius-pill)] bg-surface-700 px-3 text-text-300"
 					aria-label="Zutat entfernen"
 				>
-					✕
+					<Icon name="close" size={16} />
 				</button>
 			</div>
 		{/each}
@@ -262,7 +263,7 @@
 						class="rounded-[var(--radius-pill)] bg-surface-700 px-3 text-text-300"
 						aria-label="Schritt entfernen"
 					>
-						✕
+						<Icon name="close" size={16} />
 					</button>
 				</div>
 				{#if ingredients.length}

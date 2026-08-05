@@ -17,27 +17,41 @@
 <svelte:head><link rel="icon" href={favicon} /></svelte:head>
 
 <div class="flex min-h-screen flex-col">
-	<header class="relative overflow-hidden border-b border-surface-800/60">
-		<div
-			class="pointer-events-none absolute top-1/2 left-8 h-40 w-40 -translate-y-1/2 rounded-full bg-glow-500/25 blur-3xl"
-		></div>
-		<nav
-			class="relative mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6 sm:py-4"
-		>
+	<header class="relative z-10 border-b border-surface-800/60 bg-base-950/80 backdrop-blur-sm">
+		<nav class="relative mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
 			<a href={resolve('/')} class="text-lg font-bold tracking-tight text-text-100">
 				Kochkompass
 			</a>
-			<div class="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
+			<div class="flex flex-wrap items-center justify-end gap-5 sm:gap-6">
 				{#if data.user}
-					<Button href={resolve('/rezepte/neu')} variant="ghost">Neues Rezept</Button>
-					<Button href={resolve('/favoriten')} variant="ghost">Favoriten</Button>
-					<Button href={resolve('/profil')} variant="ghost">Profil</Button>
-					<span class="hidden text-sm text-text-500 sm:inline">{data.user.username}</span>
+					<a
+						href={resolve('/rezepte/neu')}
+						class="text-sm font-medium text-text-300 transition hover:text-text-100"
+					>
+						Neues Rezept
+					</a>
+					<a
+						href={resolve('/favoriten')}
+						class="text-sm font-medium text-text-300 transition hover:text-text-100"
+					>
+						Favoriten
+					</a>
+					<a
+						href={resolve('/profil')}
+						class="text-sm font-medium text-text-300 transition hover:text-text-100"
+					>
+						{data.user.username}
+					</a>
 					<form method="POST" action={resolve('/logout')}>
 						<Button type="submit" variant="ghost">Abmelden</Button>
 					</form>
 				{:else}
-					<Button href={resolve('/login')} variant="ghost">Anmelden</Button>
+					<a
+						href={resolve('/login')}
+						class="text-sm font-medium text-text-300 transition hover:text-text-100"
+					>
+						Anmelden
+					</a>
 					<Button href={resolve('/registrieren')}>Registrieren</Button>
 				{/if}
 			</div>

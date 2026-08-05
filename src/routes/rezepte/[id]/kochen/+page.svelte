@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { stepIngredients } from '$lib/recipe-math';
+	import Icon from '$lib/components/Icon.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -87,7 +88,13 @@
 		class="pointer-events-none absolute top-0 left-1/2 h-72 w-[min(40rem,90vw)] -translate-x-1/2 -translate-y-1/3 rounded-full bg-glow-500/20 blur-3xl"
 	></div>
 	<div class="flex items-center justify-between">
-		<a href={resolve('/rezepte/[id]', { id: recipe.id })} class="text-text-500">✕ Beenden</a>
+		<a
+			href={resolve('/rezepte/[id]', { id: recipe.id })}
+			class="inline-flex items-center gap-1 text-text-500"
+		>
+			<Icon name="close" size={16} />
+			Beenden
+		</a>
 		<span class="text-sm text-text-500">{stepIndex + 1} / {recipe.steps.length}</span>
 	</div>
 
@@ -136,8 +143,11 @@
 			Alle Zutaten
 		</button>
 		{#if isLastStep}
-			<span class="rounded-[var(--radius-pill)] bg-glow-500 px-5 py-3 font-semibold text-base-950">
-				Guten Appetit! 🎉
+			<span
+				class="inline-flex items-center gap-2 rounded-[var(--radius-pill)] bg-glow-500 px-5 py-3 font-semibold text-base-950"
+			>
+				<Icon name="check" size={18} />
+				Guten Appetit!
 			</span>
 		{:else}
 			<button

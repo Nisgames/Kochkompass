@@ -3,6 +3,8 @@
 	import { userAvatarUrl } from '$lib/image';
 	import Button from '$lib/components/Button.svelte';
 	import RecipeCard from '$lib/components/RecipeCard.svelte';
+	import Icon from '$lib/components/Icon.svelte';
+	import IconBadge from '$lib/components/IconBadge.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -54,7 +56,7 @@
 					{#if avatarPreviewUrl}
 						<img src={avatarPreviewUrl} alt="Profilbild" class="h-full w-full object-cover" />
 					{:else}
-						<span class="text-3xl">🧑‍🍳</span>
+						<Icon name="chef-hat" size={32} class="text-text-500" />
 					{/if}
 				</div>
 				<div class="space-y-2">
@@ -150,7 +152,7 @@
 			</div>
 		{:else}
 			<div class="flex flex-col items-center gap-4 py-16 text-center">
-				<p class="text-5xl">🧭</p>
+				<IconBadge name="chef-hat" size={72} />
 				<p class="text-text-300">Noch keine eigenen Rezepte erstellt.</p>
 				<a href={resolve('/rezepte/neu')} class="text-glow-400 underline">Rezept erstellen</a>
 			</div>

@@ -34,6 +34,15 @@
 	--shadow-glow: 0 0 30px -4px oklch(70% 0.18 50 / 0.45);
 	--shadow-glow-lg: 0 0 60px -8px oklch(70% 0.18 50 / 0.5);
 
+	/* "3d-like" bevel (STYLE.md §6): a light top edge + dark bottom edge on top of the drop shadow,
+	   same recipe as .section-panel's inset highlight but with an added lower inset for real depth */
+	--shadow-card-3d:
+		inset 0 1px 0 oklch(48% 0.05 155 / 0.4), inset 0 -8px 16px -8px oklch(9% 0.03 155 / 0.6),
+		0 20px 45px -10px oklch(10% 0.035 155 / 0.6), 0 0 0 1px oklch(40% 0.045 155 / 0.4);
+	--shadow-card-3d-hover:
+		inset 0 1px 0 oklch(48% 0.05 155 / 0.4), inset 0 -8px 16px -8px oklch(9% 0.03 155 / 0.6),
+		0 20px 45px -10px oklch(10% 0.035 155 / 0.6), 0 0 18px -6px oklch(70% 0.18 50 / 0.25);
+
 	/* soft top-light gradient for "floating" card surfaces, per STYLE.md §2/§6 */
 	--gradient-card-top: linear-gradient(
 		180deg,
@@ -44,23 +53,38 @@
 
 body {
 	background-color: var(--color-base-950);
+	color: var(--color-text-100);
+}
+
+/* Ambient glow band (STYLE.md §7): a single viewport-tall "canvas" anchored to the top of the
+   document, not stretched/repositioned across the whole scroll height — otherwise gradient
+   percentages resolve against the full page length and the glow reappears far below the fold. */
+body::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	height: 100vh;
+	z-index: -1;
+	/* fade the whole band to transparent at its own lower edge — belt-and-suspenders so no individual
+	   gradient's own falloff math can leave a visible edge right at the 100vh boundary */
+	mask-image: linear-gradient(180deg, black 0%, black 75%, transparent 100%);
 	background-image:
 		/* warm focal glow — the "moon/lantern" light source, off-center like the references */
 		radial-gradient(ellipse 55% 40% at 22% 8%, oklch(78% 0.17 55 / 0.32), transparent 68%),
 		/* secondary hazy bloom lower-right, echoing the focal glow's light spill */
 		radial-gradient(ellipse 60% 45% at 88% 28%, oklch(70% 0.18 50 / 0.14), transparent 70%),
 		/* ambient violet spill, soft and diffuse rather than a flat corner smear */
-		radial-gradient(ellipse 70% 55% at 95% 100%, oklch(64% 0.14 300 / 0.16), transparent 65%),
-		/* vertical haze band: lighter/warmer near the top "horizon", darker toward the bottom, like distant atmospheric depth */
+		radial-gradient(ellipse 45% 35% at 100% 100%, oklch(64% 0.14 300 / 0.08), transparent 65%),
+		/* vertical haze band: lighter/warmer near the top "horizon", fading to transparent toward the
+			   bottom so it blends into body's flat --color-base-950 instead of ending on a mismatched
+			   flat stop (which produced a visible seam at the exact 100vh boundary) */
 		linear-gradient(
 				180deg,
 				oklch(27% 0.045 150) 0%,
 				oklch(23% 0.042 155) 30%,
-				oklch(19% 0.038 158) 65%,
-				oklch(16% 0.032 160) 100%
+				oklch(19% 0.038 158 / 0.6) 65%,
+				transparent 100%
 			);
-	background-attachment: fixed;
-	color: var(--color-text-100);
 }
 
 /* alternating-panel treatment (STYLE.md §4): a section that reads as a distinct, lighter tier
